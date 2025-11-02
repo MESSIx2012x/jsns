@@ -1,0 +1,1858 @@
+/* Import a font similar to the one in the image for ANI Snow */
+@import url('https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+
+/* Theme variables */
+:root {
+  --bg: #07070a;
+  --panel: #07070a;
+  --accent: #e6eef6;
+  --accent-2: #ffd166;
+  --muted: #9aa4b2;
+  --card: #0b1220;
+  --glass: rgba(255, 255, 255, 0.03);
+  --glass-2: rgba(255, 255, 255, 0.02);
+  --radius: 14px;
+  --glass-border: rgba(255, 255, 255, 0.04);
+  --txt: #e6eef6;
+}
+
+/* Base Styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* للتأكد من أن كل العناصر تحسب البادينج داخل العرض */
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  direction: rtl; /* اتجاه الكتابة من اليمين لليسار */
+  
+  /* 🌟🌟 التعديل الأساسي للتخلص من مشكلة العرض المقطوع والقفز 🌟🌟 */
+  overflow-x: hidden; /* يمنع أي فراغ أفقي زائد */
+  overflow-y: auto; /* السماح بالتمرير الرأسي حسب الحاجة */
+  background-color: #010101; /* أسود قوي */
+  /* ------------------------------------------------------------- */
+}
+
+/* User Interaction */
+button:focus,
+input:focus,
+textarea:focus,
+a:focus {
+  outline: none; /* إزالة إطار التركيز الأزرق عند الضغط */
+}
+
+button,
+input,
+textarea,
+a {
+  /* 🛑 تم إزالة transition: none !important; هنا لتمكين الحركات ومنع قفزة الصفحة */
+}
+
+* {
+  -webkit-tap-highlight-color: transparent; /* تعطيل تأثير النقر الأزرق على أجهزة اللمس */
+  -webkit-user-select: none; /* منع التحديد باللمس */
+  user-select: none;
+}
+
+a {
+  text-decoration: none; /* إزالة الخط تحت الروابط */
+  color: inherit; /* تحافظ على لون النص نفسه */
+}
+
+a:hover,
+a:active,
+a:focus {
+  text-decoration: none; /* يمنع ظهور أي underline عند التفاعل */
+}
+
+/* Splash Screen */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 40% 60%, #1a1a1a 0%, #000 60%, #000 100%),
+              radial-gradient(circle at 70% 30%, rgba(255,255,255,0.05) 0%, transparent 80%),
+              radial-gradient(circle at 20% 80%, rgba(180,180,180,0.1) 0%, transparent 70%);
+  background-blend-mode: lighten;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 1;
+  transition: opacity 0.6s ease-in-out; /* ✅ لتأثير التلاشي */
+}
+
+/* طبقة النجوم */
+.splash-screen::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  background: transparent url('https://i.imgur.com/YKY28eT.png') repeat;
+  background-size: contain;
+  animation: moveStars 60s linear infinite;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+@keyframes moveStars {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-500px, 500px, 0); }
+}
+
+/* محتوى شاشة البداية */
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+  z-index: 2;
+}
+
+/* كلمة Sign - تأكد من أعلى Z-index */
+.sign-title {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Times New Roman', cursive;
+  font-size: 26px;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(255,255,255,0.8);
+  cursor: pointer;
+  transition: 0.3s ease;
+  z-index: 1001; 
+}
+.sign-title:hover {
+  transform: translateX(-50%) scale(1.08);
+  text-shadow: 0 0 18px rgba(255,255,255,1);
+}
+
+.ani-snow-title {
+  font-family: "Shantell Sans", cursive;
+  font-size: 56px;
+  color: white;
+  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.4);
+  margin: 0;
+  text-align: center;
+  animation: floatTitle 3s ease-in-out infinite; /* تم نقله لضمان عمل animation */
+}
+
+@keyframes floatTitle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* تأثير توهج ناعم للنص */
+.ani-snow-title {
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.6), 0 0 24px rgba(77, 208, 255, 0.3);
+}
+
+/* نموذج الدخول */
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+}
+
+.login-form .input-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 20px;
+  border: 2px solid #fff;
+  background: #fff;
+  color: #000;
+  font-size: 16px;
+  text-align: center;
+}
+
+.login-form input::placeholder {
+  color: #000;
+}
+
+.login-form .login-button {
+  width: 150px;
+  padding: 12px 20px;
+  border-radius: 20px;
+  border: none;
+  background: linear-gradient(90deg, #000 10%, #e0f2ff 90%);
+  color: #07070a;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.login-form .login-button:hover {
+  background: linear-gradient(90deg, #000 10%, #e0f2ff 90%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* لما تضغط JOIN تخفي السبلاش */
+.splash-screen.hidden {
+  opacity: 0;
+  transform: scale(1.05);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* باقي أكواد CSS كما هي ... */
+
+/* Layout */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.75), rgba(10, 12, 16, 0.45));
+  border-bottom: 1px solid var(--glass-border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Search Bar (Frosted Diamond Style) */
+.search {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  backdrop-filter: blur(15px) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7) !important;
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+.search:focus-within {
+  background: rgba(0, 0, 0, 0.6) !important;
+  border: 1px solid #e0f2ff !important;
+  box-shadow: 
+    0 0 0 2px #e0f2ff, 
+    0 0 20px rgba(77, 208, 255, 0.5) !important;
+}
+
+.search:focus-within > *:first-child {
+  color: #e0f2ff !important;
+  filter: drop-shadow(0 0 8px #e0f2ff) !important;
+}
+/* نهاية البحث */
+
+
+/* Sections */
+.section {
+  margin-bottom: 18px;
+}
+
+/* Horizontal Card - Shine Effect */
+.card-horizontal {
+  background-color: #000000 !important;
+  border: 1px solid rgba(255,255,255,0.05) !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  position: relative;
+  overflow: hidden;
+  transition: transform .22s, box-shadow .22s;
+}
+
+.card-horizontal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: transform 0.4s ease-in-out;
+}
+
+.card-horizontal:hover::before {
+  transform: skewX(-20deg) translateX(250%);
+}
+
+.card-horizontal:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Footer */
+footer {
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--glass-border);
+  margin-top: auto;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.0), rgba(0, 0, 0, 0.03));
+}
+.splash-login-title {
+  font-size: 30px;
+  color: #fff;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  margin-top: 0;
+}
+
+.splash-login-title .highlight {
+  color: #000;
+  text-shadow: none;
+}
+
+/* Layout */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto; /* تساوي الفراغ على الجانبين */
+  padding: 8px; /* كانت 14px، تم تقليلها */
+  box-sizing: border-box;
+}
+
+/* Positioning */
+.position-fullwidth {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.75), rgba(10, 12, 16, 0.45));
+  border-bottom: 1px solid var(--glass-border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.logo .mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    #000 15%,
+    #e0f2ff 85%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 -6px 18px rgba(255, 255, 255, 0.03);
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-end: auto;
+}
+
+.nav button,
+.nav .cta {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav .cta {
+  color: var(--txt);
+  background: linear-gradient(
+    90deg,
+    #000 15%,
+    #e0f2ff 85%
+  );
+  box-shadow: 0 6px 18px rgba(0, 229, 255, 0.06);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* تأثير الزجاج الثلجي الفخم */
+  background: rgba(255, 255, 255, 0.08); /* شفافية أعلى قليلاً */
+  backdrop-filter: blur(10px); /* ضبابية عالية للفخامة */
+  border-radius: 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1); /* حد أبيض خفيف */
+  min-width: 260px;
+  transition: all 0.3s ease-in-out;
+  /* ظل خفيف كبصمة */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.search:focus-within {
+  /* التوهج الأسطوري عند التركيز - تم إزالة التأثيرات الزرقاء من المربع نفسه */
+  /* نتركها فارغة أو نضع القيم الافتراضية لمنع أي تأثير أزرق غير مرغوب فيه على الحاوية */
+  border-color: rgba(255, 255, 255, 0.1); /* يظل الحد كما هو */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); /* يظل الظل كما هو */
+  background: rgba(255, 255, 255, 0.08); /* تظل الشفافية كما هي */
+}
+
+/* ... باقي كود البحث ... */
+
+/* إضافة انتقال سلس لتغير اللون والظل للنقطة/الأيقونة */
+.search > *:first-child {
+  transition: color 0.4s ease-in-out, filter 0.4s ease-in-out;
+  color: var(--muted); /* اللون الافتراضي */
+}
+
+/* تطبيق اللون الأزرق الفاتح المضيء والتوهج الأنيق عند التركيز - هذا الجزء هو الذي يجعل النقطة/الأيقونة تضيء */
+.search:focus-within > *:first-child {
+  /* اللون الأزرق الفاتح الجديد (Light Sky Blue/Cyan) */
+  color: #e0f2ff;
+  /* توهج أزرق ناعم (glow) بنفس اللون الفاتح */
+  filter: drop-shadow(0 0 4px #e0f2ff); /* تم تصحيح القيمة لإظهار التوهج */
+}
+
+
+.search input {
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--txt);
+  min-width: 120px;
+  font-size: 14px;
+}
+
+.search .suggestions {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  top: 110%;
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid var(--glass-border);
+  box-shadow: 12px 30px rgba(2, 6, 12, 0.6);
+  display: none;
+}
+
+.search .suggestions .item {
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.search .suggestions .item:hover {
+  background: var(--glass);
+  color: var(--txt);
+}
+/* نهاية كود البحث المحدث */
+
+/* Hero section */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  align-items: center;
+  margin: 0 auto 16px auto;
+  max-width: 100%;
+  padding: 0 8px; /* كانت 0 14px، تم تقليلها */
+  box-sizing: border-box;
+}
+
+.hero .banner {
+  background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.25)), url('https://picsum.photos/1200/480?blur=3');
+  background-size: cover;
+  border-radius: 16px;
+  padding: 28px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 28px;
+  color: var(--accent);
+}
+
+.hero p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+
+.hero .actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn {
+  background: var(--accent);
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #021018;
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--txt);
+}
+
+.hero .meta {
+  color: var(--muted);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.poster {
+  background: linear-gradient(180deg, var(--card), rgba(11, 18, 32, 0.6));
+  padding: 14px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.poster img {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+/* Sections */
+.section {
+  margin-bottom: 18px;
+}
+
+.section h2 {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+  color: var(--accent-2);
+}
+
+/* Horizontal Scrolling Container */
+.card-scroll-container {
+  display: flex;
+  overflow-x: auto;
+  gap: 12px;
+  padding: 0 8px; /* كانت 0 14px، تم تقليلها */
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--card);
+}
+
+.card-scroll-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.card-scroll-container::-webkit-scrollbar-thumb {
+  background-color: var(--accent);
+  border-radius: 10px;
+}
+
+.card-scroll-container::-webkit-scrollbar-track {
+  background-color: var(--card);
+  border-radius: 10px;
+}
+
+.card-horizontal {
+  flex: 0 0 calc(33.333% - 8px);
+  max-width: 240px;
+  background: var(--card);
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+  position: relative;
+  transition: transform .22s, box-shadow .22s;
+}
+
+.card-horizontal:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+
+.card-horizontal img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+}
+
+.card-horizontal .info {
+  padding: 10px;
+}
+
+.card-horizontal .title {
+  font-size: 14px;
+  margin: 0 0 6px 0;
+  color: var(--txt);
+  font-weight: 700;
+}
+
+.card-horizontal .meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-horizontal .controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.card-horizontal .small-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.card-horizontal .small-btn.primary {
+  background: linear-gradient(
+    90deg,
+    #000 15%,
+    #e0f2ff 85%
+  );
+  color: #021018;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* Hover overlay */
+.card-horizontal .hover {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.0), rgba(0, 0, 0, 0.65));
+  opacity: 0;
+  transition: opacity .2s;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.card-horizontal:hover .hover {
+  opacity: 1;
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--accent-2);
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: #081019;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* Filters & pagination */
+.filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.select,
+.input {
+  background: var(--panel);
+  border: 1px solid var(--glass-border);
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--txt);
+  outline: none;
+}
+
+.pager {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.page-btn {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--glass);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Modal/forms */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 120;
+}
+
+.modal {
+  background: linear-gradient(180deg, var(--panel), rgba(11, 18, 32, 0.9));
+  padding: 18px;
+  border-radius: 12px;
+  width: 360px;
+  max-width: 95%;
+  border: 1px solid var(--glass-border);
+}
+
+/* Iframe player in modal */
+#videoSlot {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+}
+
+#videoSlot iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.modal h3 {
+  margin: 0 0 8px 0;
+  color: var(--accent);
+}
+
+.modal label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.modal input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--txt);
+}
+
+.mini {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Footer */
+footer {
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--glass-border);
+  margin-top: auto;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.0), rgba(0, 0, 0, 0.03));
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .poster {
+    order: -1;
+  }
+
+  .nav .cta {
+    display: none;
+  }
+
+  .search {
+    min-width: 140px;
+  }
+
+  .nav {
+    gap: 4px;
+  }
+
+  .nav button,
+  .nav .cta {
+    padding: 8px;
+  }
+}
+
+.horizontal-list-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Added Styles for Episode Page Player */
+.episode-player-container {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 Aspect Ratio */
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.episode-player-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/*
+** التعديل: تغيير اللون الأزرق إلى درجة فاتحة (مثل #4dd0ff) مع الحفاظ على التدرج الأنيق
+** ملاحظة: نفترض أن النقطة/الأيقونة هي أول عنصر فرعي داخل .search
+*/
+
+/* إضافة انتقال سلس لتغير اللون والظل للنقطة/الأيقونة */
+.search > *:first-child {
+  transition: color 0.4s ease-in-out, filter 0.4s ease-in-out;
+  color: var(--muted); /* اللون الافتراضي */
+}
+
+/* تطبيق اللون الأزرق الفاتح المضيء والتوهج الأنيق عند التركيز */
+.search:focus-within > *:first-child {
+  /* اللون الأزرق الفاتح الجديد (Light Sky Blue/Cyan) */
+  color: #e0f2ff;
+  /* توهج أزرق ناعم (glow) بنفس اللون الفاتح */
+  filter: drop-shadow(0 0 4px #e0f2ff);
+}
+
+/* الحفاظ على حالة التركيز للسيرش بار بدون إطار أصفر */
+.search {
+  transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+.search:focus-within {
+  /* يتم تجاوز هذا الكود بالكود الجديد في قسم Search المحدث */
+  /* border-color: var(--glass-border);
+  box-shadow: 0 0 0 0 transparent; */
+}
+
+.splash-screen {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.splash-screen.hidden {
+  opacity: 0;
+  transform: scale(1.05);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* نص العنوان يتحرك بخفة */
+.ani-snow-title {
+  animation: floatTitle 3s ease-in-out infinite;
+}
+
+@keyframes floatTitle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* تأثير توهج ناعم للنص */
+.ani-snow-title {
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.6), 0 0 24px rgba(77, 208, 255, 0.3);
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  /* خلفية سوداء جدا أقوى من #000 */
+  background-color: #010101; /* تقريبًا أسود أقوى */
+  font-family: sans-serif;
+  overflow: show; /* منع أي سكرول */
+}
+/* تحديث الكروت لتكون سوداء غامقة */
+.card-horizontal {
+  background-color: #0d0d0d; /* أسود غامق للكارت */
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-horizontal:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.7);
+}
+
+/* الخط الأزرق المتحرك أسفل الكارت */
+.card-horizontal::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  background-color: #4dd0ff; /* اللون الأزرق الجديد */
+  transition: width 0.3s ease;
+}
+
+.card-horizontal:hover::after {
+  width: 100%; /* الخط يمتلئ ويتحرك مع تمرير الكارت */
+}
+/* الكروت سوداء غامقة */
+.card-horizontal {
+  background-color: #0d0d0d; /* أسود غامق */
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-horizontal:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.7);
+}
+
+/* الخط المتدرج أسفل الكارت */
+.card-horizontal::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  /* تدرج أبيض وأسود مشابه لكلمة JOIN */
+  background: linear-gradient(90deg, #ffffff, #000000);
+  transition: width 0.3s ease;
+}
+
+.card-horizontal:hover::after {
+  width: 100%; /* الخط يتمدد مع hover */
+}
+/* لون كروت الأنمي أسود ومسيطر */
+.card-horizontal {
+  background-color: #000000 !important;  /* خلفية سوداء صريحة */
+  border: 1px solid rgba(255,255,255,0.05) !important; /* حد خفيف لإبراز الكارت */
+  box-shadow: none !important; /* إزالة أي ظل إضافي */
+  color: #ffffff !important; /* نص أبيض دائمًا */
+}
+
+/* زر Details داخل الكارت */
+.card-horizontal .small-btn.primary {
+  background: #0d0d0d !important;  /* أسود غامق ثابت */
+  color: #ffffff !important;       /* نص أبيض */
+  border: 1px solid rgba(255,255,255,0.05) !important; /* حد خفيف */
+  box-shadow: none !important;      /* إزالة أي ظل */
+  position: relative !important;
+}
+
+/* إزالة أي pseudo-elements تسبب الخطوط */
+.card-horizontal .small-btn.primary::before,
+.card-horizontal .small-btn.primary::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+/* زر Details و شاهد الآن */
+.card-horizontal .small-btn.primary,
+.card-horizontal .small-btn.watch-now {
+  background-color: #000000 !important;  /* خلفية سوداء صريحة */
+  color: #ffffff !important;             /* لون افتراضي للنص */
+  border: 1px solid rgba(255,255,255,0.05) !important; /* حد خفيف */
+  box-shadow: none !important;           /* إزالة أي ظل */
+  position: relative !important;
+  background-clip: padding-box !important;
+  text-align: center !important;
+  padding: 10px 20px !important;
+  font-weight: bold !important;
+  text-transform: uppercase !important;
+}
+
+/* إضافة تأثير مزيج أبيض وأسود على النص */
+.card-horizontal .small-btn.primary span,
+.card-horizontal .small-btn.watch-now span {
+  background: linear-gradient(to right, #ffffff, #cccccc, #000000) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  display: inline-block !important;
+}
+
+/* إزالة أي pseudo-elements تسبب الخطوط */
+.card-horizontal .small-btn.primary::before,
+.card-horizontal .small-btn.primary::after,
+.card-horizontal .small-btn.watch-now::before,
+.card-horizontal .small-btn.watch-now::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+
+
+/* ----------------------------------- */
+/* 1. تأثير اللمعان البارد على الكارد */
+/* ----------------------------------- */
+
+.card-horizontal {
+  /* لضمان عمل الـ pseudo-element داخله */
+  position: relative;
+  overflow: hidden; /* مهم لإخفاء اللمعة خارج الكارد */
+}
+
+/* إضافة طبقة اللمعان (Shine Layer) */
+.card-horizontal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%; /* يبدأ من اليسار خارج الكارد */
+  width: 50%; /* عرض اللمعة */
+  height: 100%;
+  /* تدرج لوني أبيض لامع بزاوية */
+  background: linear-gradient(
+    90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.1), /* لمعة خفيفة */
+    transparent
+  );
+  transform: skewX(-20deg); /* جعل اللمعة مائلة */
+  transition: transform 0.4s ease-in-out;
+}
+
+/* تحريك اللمعان عند التمرير بالماوس */
+.card-horizontal:hover::before {
+  transform: skewX(-20deg) translateX(250%); /* تحريك اللمعة إلى اليمين */
+}
+
+/* إزالة أي خطوط سابقة (إذا كنت قد أضفتها للتجربة السابقة) */
+.card-horizontal:hover::after {
+  content: none !important;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* 1. النمط الماسي البارد (Frosted Diamond) */
+/* ------------------------------------------------------------------ */
+
+/* الحالة الافتراضية */
+.search {
+  background: rgba(255, 255, 255, 0.05) !important; /* شفافية زجاجية منخفضة */
+  border: 1px solid rgba(255, 255, 255, 0.2) !important; /* حد أبيض حاد */
+  backdrop-filter: blur(15px) !important; /* ضبابية عالية جداً */
+  border-radius: 18px !important; /* شكل أكثر استدارة */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7) !important; /* ظل عميق */
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important; /* انتقال سلس للغاية */
+}
+
+/* حالة التركيز (Focus) */
+.search:focus-within {
+  background: rgba(0, 0, 0, 0.6) !important; /* يصبح أغمق قليلاً عند التركيز */
+  border: 1px solid #e0f2ff !important; /* حد أزرق ثلجي مضيء */
+  /* توهج أزرق فاخر على الحدود */
+  box-shadow: 
+    0 0 0 2px #e0f2ff, /* توهج داخلي خفيف */
+    0 0 20px rgba(77, 208, 255, 0.5) !important; /* توهج خارجي ساطع */
+}
+
+/* أيقونة البحث عند التركيز */
+.search:focus-within > *:first-child {
+  color: #e0f2ff !important;
+  filter: drop-shadow(0 0 8px #e0f2ff) !important;
+}
+
+.google-sign-btn {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Shantell Sans", cursive;
+  font-size: 28px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+  transition: transform 0.3s ease, text-shadow 0.3s ease;
+  z-index: 20;
+}
+
+.google-sign-btn:hover {
+  text-shadow:
+    0 0 15px #fff,
+    0 0 25px #fff;
+  transform: translateX(-50%) scale(1.05);
+}
+
+/* الرسالة بعد تسجيل الدخول */
+.login-success {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  background: rgba(0,0,0,0.6);
+  padding: 20px 40px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(255,255,255,0.3);
+  font-size: 22px;
+  font-family: "Shantell Sans", cursive;
+  animation: fadeIn 1s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate(-50%, -60%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+
+
+
+
+/* تأثير تسجيل الدخول الناجح */
+.login-success {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  background: radial-gradient(circle at center, #00f5ff 0%, #006aff 80%);
+  color: #fff;
+  padding: 24px 48px;
+  border-radius: 20px;
+  box-shadow: 0 0 30px #00f5ff80, inset 0 0 20px #0099ff40;
+  font-family: "Cairo", sans-serif;
+  font-size: 1.4rem;
+  text-align: center;
+  letter-spacing: 1px;
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  opacity: 0;
+  animation: appearPop 0.8s ease forwards, glowPulse 2s infinite alternate;
+}
+
+.login-success.hide {
+  animation: disappearFade 1s forwards;
+}
+
+.success-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+  animation: spinGlow 3s linear infinite;
+}
+
+.success-text {
+  text-shadow: 0 0 12px #ffffffb3, 0 0 20px #00d9ff;
+}
+
+/* 🔥 الحركات الأسطورية */
+@keyframes appearPop {
+
+
+
+
+
+
+
+// CSS للرسالة (ضيفه في <style> أو ملف css)
+const style = document.createElement("style");
+style.textContent = `
+.custom-message {
+    /* ... (Existing styles for custom-message) ... */
+}
+.custom-message.success {
+    /* ... */
+}
+.custom-message.error {
+    /* ... */
+}
+/* إضافة نمط الزر الأصفر الجديد */
+.small-btn.yellow {
+    background: #FFD700; /* لون أصفر ذهبي */
+    color: #000;
+    border: 1px solid #FFD700;
+}
+.small-btn.yellow:hover {
+    background: #E8C100;
+    border-color: #E8C100;
+}
+/* ... (Ensure other card styles are present/correct, e.g., small-btn) */
+.small-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+.small-btn.primary {
+    background: var(--primary-color);
+    color: white;
+    border: 1px solid var(--primary-color);
+}
+.small-btn.primary:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+`;
+document.head.appendChild(style);
+
+
+
+/* ===== Animation أسطوري للصفحة كاملة ===== */
+html, body {
+  opacity: 0;
+  transform: translateY(50px) rotate(-1deg);
+  animation: pageEnter 1s ease-out forwards;
+}
+
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(50px) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* Glow خفيف على كل الصفحة */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255,0,150,0.05), rgba(0,200,255,0.05));
+  z-index: -1;
+  opacity: 0;
+  animation: glowFade 1s ease-out forwards;
+}
+
+@keyframes glowFade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+
+/* =========================================== */
+/* 🚀 CSS صفحة الدردشة (Gemini AI) 🚀 */
+/* =========================================== */
+.ai-page-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.mini-description {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 30px;
+    font-size: 1.1em;
+}
+
+.chat-box {
+    background: var(--panel);
+    border-radius: 20px; /* حواف أكثر استدارة */
+    padding: 20px;
+    flex-grow: 1; /* للسماح لها بالنمو */
+    min-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4); /* ظل عميق */
+    border: 1px solid var(--glass-border);
+}
+
+/* شريط التمرير مخصص */
+.chat-box::-webkit-scrollbar {
+    width: 8px;
+}
+.chat-box::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 4px;
+}
+
+.message {
+    margin-bottom: 18px; /* مسافة أكبر بين الرسائل */
+    max-width: 90%;
+    display: flex; /* لتمكين التوزيع الأفقي */
+}
+
+.message-content {
+    padding: 15px;
+    border-radius: 18px; /* حواف أكثر انحناءً */
+    line-height: 1.6;
+    word-break: break-word; /* لكسر الكلمات الطويلة */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+/* رسائل المستخدم */
+.user-message {
+    justify-content: flex-end; /* دفع الرسالة لليمين */
+}
+.user-message .message-content {
+    background: linear-gradient(135deg, var(--primary-color-faded), var(--primary-color-faded-light));
+    color: var(--text-color);
+    border-bottom-right-radius: 4px; /* زاوية مختلفة للمظهر الفقاعي */
+    max-width: 90%;
+}
+
+/* رسائل Gemini AI */
+.gemini-message {
+    justify-content: flex-start; /* دفع الرسالة لليسار */
+}
+.gemini-message .message-content {
+    background: var(--glass); /* استخدام الخلفية الشفافة */
+    color: var(--text-color);
+    border: 1px solid var(--glass-border);
+    border-bottom-left-radius: 4px;
+    max-width: 90%;
+}
+
+.user-label {
+    font-weight: bold;
+    color: var(--primary-color);
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.9em;
+}
+
+/* أيقونة المستخدم/الروبوت */
+.user-label i {
+    margin-left: 5px;
+    font-size: 1.1em;
+}
+.user-message .user-label {
+    color: #FFD700; /* لون ذهبي للمستخدم */
+}
+
+
+.chat-input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+#ai-input {
+    flex-grow: 1;
+    padding: 15px; /* حجم أكبر للمدخل */
+    border-radius: 10px;
+    border: 1px solid var(--primary-color-faded); /* إطار بلون أساسي */
+    background: var(--panel-darker); /* خلفية أغمق قليلاً */
+    color: var(--text-color);
+    font-size: 1.1em;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+#ai-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 10px rgba(var(--primary-color-rgb), 0.5); /* ظل مضيء */
+    outline: none;
+}
+
+#send-btn {
+    padding: 12px 25px; 
+    white-space: nowrap;
+    font-size: 1.1em;
+}
+
+/* رسالة الخطأ */
+.error-message .message-content {
+    background: #491717 !important;
+    border: 1px solid #cc0000 !important;
+    color: #ffcccc !important;
+}
+
+
+/* =========================================== */
+/* تعديل عرض الـ NAV ليتناسب مع الشاشات الصغيرة */
+/* =========================================== */
+
+/* للبدء، تأكد من أن الـ nav في الـ header يستخدم flex-wrap */
+header .nav {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* تقليل المسافة بين الأزرار */
+    flex-wrap: wrap; /* السماح للأزرار بالنزول لسطر جديد إذا لم يكن هناك مساحة */
+    justify-content: flex-end;
+}
+
+/* قاعدة Media Query للشاشات الصغيرة جداً (مثل الهواتف) */
+@media (max-width: 650px) {
+    header {
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 15px;
+    }
+    header .logo {
+        margin-bottom: 10px;
+    }
+    header .nav button {
+        padding: 6px 10px; /* تقليل حجم الـ padding */
+        font-size: 0.8em; /* تقليل حجم الخط */
+    }
+    /* تقليل حجم الزر AI/CTA تحديداً */
+    header .nav button[onclick*="#/ai"],
+    header .nav button.cta {
+        font-size: 0.9em;
+    }
+    
+    header .search {
+        order: 3; /* نقل شريط البحث للأسفل إذا لزم الأمر */
+        width: 100%;
+        margin-top: 10px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ======================================================= */
+/* 🛑 الحل النهائي لإزالة جميع الحدود الزرقاء والتظليل 🛑 */
+/* ======================================================= */
+
+/* 1. الإلغاء الشامل: يستهدف كل العناصر لضمان إزالة التظليل الافتراضي */
+* {
+    /* الحل القاطع: إزالة الإطار الخارجي عند التركيز (Focus) */
+    outline: none !important;
+    /* إزالة تظليل النقر الذي يظهر على الأجهزة اللمسية (اللون الأزرق اللزج) */
+    -webkit-tap-highlight-color: transparent !important;
+    /* إلغاء الظل الداخلي أو الخارجي عند النقر */
+    box-shadow: none !important;
+    /* تأكيد إلغاء الحدود الافتراضية */
+    border-color: transparent !important;
+}
+
+/* 2. استهداف كروت العرض التفاعلية (أهم جزء) */
+/* .card, .card-horizontal هما العناصر التي يغلفها زر المفضلة والـ Details */
+.card,
+.card-horizontal,
+.card-horizontal img,
+.card a,
+.card-horizontal a {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    /* إلغاء أي تأثير انتقال قد يتسبب في وميض الحدود */
+    transition: none !important;
+}
+
+/* 3. استهداف حالات التركيز والنقر داخل وخارج الكروت */
+/* حالات التركيز والنقر هي التي تسبب ظهور اللون الأزرق */
+.card:focus,
+.card:active,
+.card:focus-within,
+.card-horizontal:focus,
+.card-horizontal:active,
+.card-horizontal:focus-within,
+/* استهداف الأزرار داخل الكروت مثل '𝓓𝓮𝓽𝓪𝓲𝓵𝓼' */
+.card .controls .small-btn:focus,
+.card .controls .small-btn:active,
+/* استهداف عناصر قائمة الحلقات */
+.episode-item:focus,
+.episode-item:active,
+/* استهداف جميع الأزرار والروابط في الهيدر */
+header a:focus,
+header button:focus,
+.login-button:focus,
+.settings-btn:focus,
+.favorite-btn:focus {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    /* إيقاف أي تأثير انتقال محتمل */
+    transition: none !important;
+}
+
+/* 4. إلغاء أي حدود قد تظهر حول حقل البحث */
+.search:focus-within,
+.search input:focus {
+    outline: none !important;
+    border-color: rgba(255, 255, 255, 0.2) !important; /* الاحتفاظ باللون الرمادي إذا أردت */
+    box-shadow: none !important;
+}
+
+
+
+
+
+
+
+
+
+/* ------------------------------------------- */
+/* 🌟 CSS جديد: مودال قائمة الإعدادات واللغات 🌟 */
+.menu-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7); /* خلفية داكنة */
+    backdrop-filter: blur(8px); /* تأثير الـ Blur */
+    display: none; /* يتم إظهاره بالـ JS */
+    justify-content: center;
+    align-items: center;
+    z-index: 9990; /* تحت الرسائل وفوق كل شيء آخر */
+    animation: fadeIn 0.3s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.menu-modal-content {
+    background: var(--panel, #1f2937);
+    border-radius: 20px;
+    padding: 30px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+    position: relative;
+    transform: scale(1);
+    animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid var(--glass-border);
+}
+@keyframes zoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.menu-modal-back-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--text-color);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: background 0.2s;
+    z-index: 10;
+}
+.menu-modal-back-btn:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* تنسيقات قائمة اللغات داخل المودال */
+.language-list-container {
+    padding-top: 10px;
+}
+.settings-option-btn.watchlist-menu-btn, .settings-option-btn.auth-menu-btn {
+    width: 100%;
+    background: var(--glass);
+    color: var(--text-color);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+}
+.settings-option-btn.watchlist-menu-btn:hover, .settings-option-btn.auth-menu-btn:hover {
+    background: var(--primary-color-faded);
+    color: var(--primary-color);
+}
+.languages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+}
+.lang-item {
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--glass-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+    border: 1px solid transparent;
+}
+.lang-item:hover {
+    background: var(--primary-color-faded);
+}
+.lang-item.active-lang {
+    border: 1px solid var(--primary-color);
+    background: var(--primary-color-faded-dark);
+}
+.lang-native {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+.lang-item.active-lang .lang-native {
+    color: var(--primary-color);
+}
+.lang-name {
+    font-size: 0.9em;
+    color: var(--muted);
+}
+/* ------------------------------------------- */
+
+/* 💡 إخفاء قائمة الإعدادات القديمة التي لن تُستخدم للمنيو */
+#settingsMenu {
+    display: none !important; 
+}
+
+/* 🛠️ تعديل زر الإعدادات ليصبح أيقونة المنيو */
+#settingsBtn {
+    /* التأكد من أن الزر مناسب للأيقونة */
+    width: 40px; 
+    height: 40px;
+    padding: 0;
+    font-size: 1.2em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* تنسيقات CSS لزر الرد الصوتي وموقع رسالة البوت */
+
+/* حاوية رسالة البوت لضبط موقع زر الصوت */
+.message-container.bot {
+    /* جعل الحاوية تعمل كـ Flexbox لتسهيل محاذاة الرسالة وزر الصوت */
+    display: flex; 
+    align-items: flex-end; /* لمحاذاة العناصر إلى الأسفل */
+    justify-content: flex-start; /* رسائل البوت تبدأ من اليسار */
+    flex-direction: row-reverse; /* لـ RTL: وضع زر الصوت على اليسار والرسالة على اليمين */
+}
+
+/* تنسيق رسالة البوت نفسها (لتكون على يمين زر الصوت في سياق RTL) */
+.message-container.bot .message {
+    margin-right: 10px; /* مسافة بين الرسالة وزر الصوت */
+}
+
+
+/* تنسيق زر الرد الصوتي */
+.speak-btn {
+    background: none;
+    border: none;
+    color: var(--blue-color, #1A73E8); /* لون أزرق أو اللون المفضل لديك */
+    cursor: pointer;
+    font-size: 1.1em;
+    padding: 0;
+    margin-bottom: 5px; /* رفع الزر قليلاً ليحاذي الرسالة */
+    transition: color 0.3s ease, transform 0.3s ease;
+    flex-shrink: 0; /* لمنع الزر من الانكماش */
+    outline: none;
+}
+
+.speak-btn:hover {
+    color: var(--green-color, #34A853);
+    transform: scale(1.1);
+}
+
+/* تنسيق الأيقونة المتحركة عند القراءة */
+.spin-icon {
+    animation: pulse-spin 1.2s infinite ease-in-out;
+}
+
+@keyframes pulse-spin {
+    0%, 100% {
+        transform: scale(1.0);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0.7;
+    }
+}
+
+
+
+
+
+
+
+
+/* تنسيقات CSS لزر الرد الصوتي وموقع رسالة البوت */
+
+/* حاوية رسالة البوت لضبط موقع زر الصوت */
+.message-container.bot {
+    /* جعل الحاوية تعمل كـ Flexbox لتسهيل محاذاة الرسالة وزر الصوت */
+    display: flex; 
+    align-items: flex-end; /* لمحاذاة العناصر إلى الأسفل */
+    justify-content: flex-start; /* رسائل البوت تبدأ من اليسار */
+    flex-direction: row-reverse; /* لـ RTL: وضع زر الصوت على اليسار والرسالة على اليمين */
+}
+
+/* تنسيق رسالة البوت نفسها (لتكون على يمين زر الصوت في سياق RTL) */
+.message-container.bot .message {
+    margin-right: 10px; /* مسافة بين الرسالة وزر الصوت */
+}
+
+
+/* 🎯 التعديل الحاسم: جعل الخلفية شفافة وإزالة الحدود */
+.speak-btn {
+    background: none;
+    background-color: transparent; /* تأكيد الشفافية */
+    border: none;
+    color: var(--blue-color, #1A73E8); /* لون أزرق أو اللون المفضل لديك */
+    cursor: pointer;
+    font-size: 1.1em;
+    padding: 0;
+    margin-bottom: 5px; /* رفع الزر قليلاً ليحاذي الرسالة */
+    transition: color 0.3s ease, transform 0.3s ease;
+    flex-shrink: 0; /* لمنع الزر من الانكماش */
+    outline: none;
+}
+
+.speak-btn:hover {
+    color: var(--green-color, #34A853);
+    transform: scale(1.1);
+}
+
+/* تنسيق الأيقونة المتحركة عند القراءة */
+.spin-icon {
+    animation: pulse-spin 1.2s infinite ease-in-out;
+}
+
+@keyframes pulse-spin {
+    0%, 100% {
+        transform: scale(1.0);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0.7;
+    }
+}
+
+
+
+
+
+document.head.appendChild(style);

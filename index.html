@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANISnow — عالم الاوتاكو</title>
+  
+  <link rel="stylesheet" 
+        href="style.css">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" 
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src * 'unsafe-inline' 'unsafe-eval';
+                 script-src * 'unsafe-inline' 'unsafe-eval' https://aistudiocdn.com; 
+                 style-src * 'unsafe-inline';
+                 img-src * data: https://picsum.photos; 
+                 media-src *;
+                 font-src *;
+                 connect-src * https://generativelanguage.googleapis.com; 
+                 frame-src * https://accounts.google.com;
+                 navigate-to *;
+                 form-action *;
+                 object-src 'none';
+                 base-uri 'self';
+                 upgrade-insecure-requests;">
+  
+  <script type="module">
+    // يتم استيراد المكتبة من CDN
+    import { GoogleGenAI } from "https://aistudiocdn.com/@google/genai@^1.27.0";
+    window.GoogleGenAI = GoogleGenAI;
+  </script>
+
+  <style>
+    
+    :root {
+        --primary-color: linear-gradient(to left, #1c1c1c, #000000); /* تدرج داكن جداً */
+        --accent-2: linear-gradient(to left, rgba(255,255,255,0.8), rgba(0,0,0,0.8)); 
+        --text-color: #ffffff;
+        --muted: #aaaaaa; 
+        --background: #000000; 
+        --panel: #0a0a0a; 
+        --header-bg: #000000; 
+        --glass: rgba(255, 255, 255, 0.05); 
+        --glass-border: rgba(255, 255, 255, 0.1); 
+        --primary-color-faded: rgba(0, 0, 0, 0.1); 
+        
+        /* ألوان الشات بوت الجديدة (داكنة جداً) */
+        --chat-user-bg: linear-gradient(45deg, #2c2c2c, #0a0a0a); /* Charcoal Dark */
+        --chat-send-btn: linear-gradient(45deg, #2c2c2c, #0a0a0a);
+        --chat-focus-ring: #444444; 
+        
+        /* 🎨 ألوان مخصصة لـ AI.js */
+        --blue-color: #007bff; 
+        --card-bg: #1a1a1a;
+        --border-color: rgba(255, 255, 255, 0.05);
+    }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /* تم إزالة overflow: hidden; من هنا لكي لا يؤثر على الواجهة الرئيسية */
+}
+
+#aiChatPage {
+  height: 100dvh; /* استخدم dvh بدلاً من vh لتصحيح مشكلة الفراغ في الموبايل */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transition: padding-bottom 0.25s ease; /* ← سلاسة الحركة */
+}
+    /* 2. إضافة فئة لمنع تمرير الصفحة الرئيسية */
+    .no-scroll {
+        overflow: hidden !important;
+        position: sticky;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .dark-mode { background: var(--background); color: var(--text-color); }
+    header { background: var(--header-bg); box-shadow: none; display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; position: sticky; top: 0; z-index: 99; }
+    
+    .search { background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; }
+    .search input { 
+        background: transparent; 
+        border: none !important; 
+        outline: none !important; 
+        box-shadow: none !important; 
+    }
+    .search input:focus {
+        box-shadow: none !important;
+        outline: none !important;
+    }
+    
+    .sign-title { position: absolute; top: 13%; left: 50%; transform: translateX(-50%); font-family: 'Times New Roman', cursive; font-size: 26px; color: #ffffff; text-shadow: 0 0 8px rgba(255,255,255,0.8); cursor: pointer; transition: 0.3s ease; z-index: 1001; }
+    .sign-title:hover { transform: translateX(-50%) scale(1.08); text-shadow: 0 0 18px rgba(255,255,255,1); }
+    .login-success { position: sticky;
+bottom: 0; top: 20px; right: 20px; background: linear-gradient(270deg, var(--primary-color), #333333); color: #fff; padding: 16px 26px; border-radius: 12px; font-size: 16px; font-weight: bold; box-shadow: 0 6px 20px rgba(0,0,0,0.4); animation: slideIn 0.6s ease; z-index: 9999; }
+    .login-success.hide { opacity: 0; transform: translateY(-20px); transition: opacity 1s, transform 1s; }
+    @keyframes slideIn { from {opacity: 0; transform: translateY(-20px);} to {opacity: 1; transform: translateY(0);} }
+    .favorite-btn { position: absolute; top: 10px; left: 10px; background: rgba(0, 0, 0, 0.6); color: #fff; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; z-index: 5; transition: transform 0.2s, background 0.2s; }
+    .favorite-btn:hover { transform: scale(1.1); background: var(--primary-color); }
+    .favorite-btn.is-favorite { color: #fff; background: rgba(255,255,255,0.9); }
+    .favorite-btn.is-favorite:hover { background: #fff; }
+    .page-animate { animation: pageEntry 0.8s ease-out forwards; }
+    @keyframes pageEntry { 0% { opacity: 0; transform: translateY(40px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .header-settings-controls { z-index: 1000; display: flex; gap: 10px; }
+    .settings-btn { width: auto; min-width: 40px; height: 40px; border-radius: 20px; background-color: black; border: 1px solid white; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; padding: 5px 15px; transition: transform 0.2s; color: white; font-weight: 600; }
+    .settings-btn#aiBtn { border-color: rgba(255, 255, 255, 0.4); }
+    .settings-btn#aiBtn:hover { border-color: var(--primary-color); background-color: rgba(255, 255, 255, 0.1); }
+    .settings-btn:hover { transform: scale(1.05); background-color: black; border-color: var(--primary-color); }
+    .settings-burger { display: none; } .settings-burger::before { display: none; }
+    #settingsMenu { position: absolute; top: 55px; right: 15px; width: 280px; background: #000; border-radius: 15px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7); padding: 15px; flex-direction: column; z-index: 999; display: none; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .languages-list { max-height: 300px; overflow-y: auto; margin-top: 10px; padding-right: 5px; }
+    .lang-item { background: rgba(255, 255, 255, 0.08); color: white; padding: 10px 15px; margin-bottom: 8px; border-radius: 8px; cursor: pointer; transition: background 0.2s, transform 0.2s; display: flex; justify-content: space-between; align-items: center; }
+    .lang-item:hover { background: var(--primary-color-faded); transform: translateX(-3px); }
+    .lang-item.active-lang { background: var(--primary-color); font-weight: bold; }
+    .languages-list::-webkit-scrollbar { width: 6px; } .languages-list::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 3px; } .languages-list::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+    .settings-option-btn { padding: 10px 15px; text-align: right; border: none; background: transparent; color: var(--text-color); cursor: pointer; transition: background-color 0.2s, color 0.2s; border-radius: 5px; }
+    .settings-option-btn:hover { background-color: var(--primary-color-faded); color: var(--text-color); }
+    .login-button { background: linear-gradient(to left, rgba(255,255,255,0.5), rgba(0,0,0,0.5)); color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.3); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .login-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+    * { outline: none !important; -webkit-tap-highlight-color: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+    .card-horizontal { transition: transform 0.15s ease-out, box-shadow 0.15s ease-out !important; cursor: pointer; border-radius: 8px; }
+    .card-horizontal:hover { transform: translateY(-3px) !important; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5) !important; }
+    .card-horizontal:active { transform: none !important; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5) !important; border-radius: inherit !important; }
+    .small-btn.primary-fancy { background: transparent !important; border: none !important; color: var(--text-color) !important; transition: color 0.2s; display: block !important; margin: 0 auto !important; text-align: center !important; padding: 5px 0 !important; }
+    .small-btn.primary-fancy:hover { color: var(--text-color) !important; background: var(--accent-2) !important; }
+    .watch-now-btn { color: #ffffff !important; }
+    .muted { color: var(--muted) !important; }
+    .auth-controls #registerBtn { background: linear-gradient(to left, rgba(255,255,255,0.5), rgba(0,0,0,0.5)) !important; color: white !important; }
+
+    /* 💥 القاعدة الحاسمة لإخفاء الواجهة الرئيسية 💥 */
+    body.ai-chat-active header,
+    body.ai-chat-active main,
+    body.ai-chat-active footer,
+    body.ai-chat-active .splash-screen,
+    body.ai-chat-active .modal-back {
+        display: none !important;
+    }
+
+    /* ✨ --- START AI CHAT UI OVERHAUL --- ✨ */
+
+    #aiChatPage {
+        position: sticky;
+        bottom: 0; 
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100%;
+        min-height: -webkit-fill-available;
+        background-color: var(--background);
+        display: none; 
+        flex-direction: column;
+        z-index: 9999;
+        animation: fadeIn 0.3s ease-in-out;
+        overflow-y: auto; /* مهم للتمرير */
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .chat-container {
+        width: 100%;
+        height: 100%; 
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        overflow: visible; 
+        padding-bottom: 70px; /* تعويض عن الـ input-area */
+    }
+    .chat-header {
+        position: sticky;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: #000;
+        color: var(--text-color);
+        padding: 0.75rem 1.5rem 0.25rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border-bottom: 1px solid #2a2a2e;
+        flex-shrink: 0;
+        z-index: 10000; 
+        position: relative; 
+    }
+    .header-top-row {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem; 
+    }
+    .chat-header h3 { 
+        margin: 0; 
+        font-size: 1.1em; 
+        font-weight: bold; 
+        padding: 0.25rem 0 0.25rem; 
+    }
+    /* تنسيق زر العودة (السهم الفخم) */
+    .chat-close-btn {
+        background: transparent;
+        border: 2px solid #555555;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        color: #ffffff;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: color 0.3s, transform 0.3s, border-color 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: translateY(-2px); 
+    }
+    .chat-close-btn:hover { color: #ffffff; transform: scale(1.1); border-color: #ffffff; }
+    /* تنسيق زر القائمة (الخطين) */
+    .chat-menu-btn {
+        background: transparent;
+        border: 2px solid #555555; 
+        border-radius: 50%; 
+        width: 38px;
+        height: 38px;
+        cursor: pointer;
+        transition: color 0.3s, transform 0.3s, border-color 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 0;
+        transform: translateY(-2px); 
+    }
+    .chat-menu-btn:hover { border-color: #ffffff; transform: scale(1.1); }
+    .menu-bar {
+        height: 2px;
+        background: #ffffff;
+        border-radius: 1px;
+        transition: width 0.3s;
+    }
+    .menu-bar.full { width: 18px; }
+    .menu-bar.half { width: 12px; }
+
+    /* 🚀 تنسيق زر اختيار النماذج الجديد 🚀 */
+    #coreSelectorContainer {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 100;
+    }
+
+    #coreSelectorBtn {
+        background-color: var(--card-bg);
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    #coreSelectorBtn:hover {
+        background-color: #2c2c2c;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+    }
+    
+    #coreSelectorBtn .fas.fa-chevron-down {
+        color: var(--blue-color);
+        font-size: 0.6em;
+        transition: transform 0.2s ease;
+    }
+    
+    #coreSelectorBtn.open .fas.fa-chevron-down {
+        transform: rotate(180deg);
+    }
+
+    #coreDropdown {
+        position: absolute;
+        top: 45px;
+        left: 0;
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        min-width: 250px;
+        padding: 10px;
+        display: none;
+        z-index: 100;
+        text-align: right;
+    }
+
+    .core-option {
+        padding: 8px 10px;
+        cursor: pointer;
+        color: var(--text-color);
+        border-radius: 6px;
+        transition: background-color 0.2s ease;
+    }
+    
+    .core-option:hover {
+        background-color: #2c2c2c;
+    }
+    
+    .core-option.active {
+        background-color: var(--blue-color);
+        color: var(--text-color);
+        font-weight: bold;
+    }
+    
+    .core-description {
+        font-size: 0.75em;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 5px;
+        padding: 0 10px;
+        line-height: 1.4;
+    }
+    /* ------------------------------------------------ */
+
+    /* 🌟 New AI Button Container and Styling 🌟 */
+    .ai-controls {
+        display: none; 
+    }
+    
+    /* Messages Log - يظهر فقط عند إرسال رسالة */
+    #chatLog {
+        /* **حل مشكلة التمرير** */
+        flex: 1;
+        padding: 1.5rem;
+        padding-top: 10px; 
+        overflow-y: visible; 
+        display: flex; 
+        flex-direction: column;
+        gap: 1rem;
+        /* **💥 التعديل الحاسم: زيادة القيمة لرفع الرسالة الأخيرة بالكامل** */
+    padding-bottom: 0 !important; 
+    }
+    /* 💥 إلغاء حالة center-content في CSS لضمان التمرير الدائم */
+    #chatLog.center-content {
+         justify-content: flex-start; 
+         align-items: stretch; 
+         text-align: right;
+    }
+    /* ------------------------------------------------ */
+
+    .message-container {
+        display: flex;
+        max-width: 80%; 
+        align-items: flex-end; 
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.6s ease;
+    }
+    .message-container.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    /* ------------------------------------------------ */
+
+
+    .message-container.user { 
+        align-self: flex-start; 
+        justify-content: flex-start; 
+        cursor: pointer; 
+        transition: opacity 0.1s;
+    }
+    .message-container.user:hover { opacity: 0.8; }
+
+    .message-container.bot { align-self: flex-end; justify-content: flex-end; max-width: 100%;}
+    .message {
+        padding: 0.75rem 1.25rem;
+        border-radius: 1.5rem;
+        word-wrap: break-word;
+        font-size: 0.95em;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+    .user .message {
+        background: var(--chat-user-bg);
+        color: white;
+        border-bottom-right-radius: 0.5rem;
+        text-align: right; 
+    }
+    .bot .message {
+        background: transparent; 
+        color: #e5e5e5; 
+        border-radius: 0; 
+        padding: 0;
+        font-size: 1.1em; 
+        max-width: 100%;
+        text-align: right;
+        white-space: normal;
+    }
+
+    /* تنسيق النصوص العادية داخل رسالة البوت */
+    .bot .message p {
+        margin: 5px 0;
+        text-align: right;
+    }
+
+    /* --- تنسيق مربع الكود الجديد (CSS ثالثًا) --- */
+    /* تصميم مربع الكود */ 
+    .code-block-container {
+        position: relative; 
+        margin-top: 15px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 123, 255, 0.2) !important; 
+        box-shadow: 0 0 8px rgba(0, 123, 255, 0.1); 
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .code-block-container:hover {
+         box-shadow: 0 0 15px rgba(0, 123, 255, 0.2);
+    }
+
+    .code-language-label {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background-color: #333;
+        color: #f1f1f1;
+        padding: 2px 10px;
+        font-size: 0.8em;
+        border-bottom-left-radius: 8px;
+        z-index: 10;
+    }
+
+    .code-block-container pre {
+        padding-top: 35px !important; 
+        background-color: #2b2b2b;
+        color: #f1f1f1;
+        overflow-x: auto;
+    }
+
+    /* زر النسخ */ 
+    .copy-btn { 
+        position: absolute; 
+        top: 0;
+        left: 0;
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white !important;
+        border: none;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 0.8em;
+        border-bottom-right-radius: 8px;
+        transition: all 0.2s ease; 
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    } 
+
+    /* شكل الزر بعد النسخ */ 
+    .copy-btn:hover {
+        transform: scale(1.1); 
+        text-shadow: 0 0 4px #fff; 
+        background-color: rgba(0, 0, 0, 0.9);
+    }
+    
+    .copy-btn:active {
+        transform: scale(0.9);
+        color: #fff;
+        background-color: #4caf50; 
+    }
+    
+    .copy-btn.copied {
+        background-color: #4caf50; 
+        color: white !important;
+    }
+    /* ------------------------------------------------ */
+
+    /* تنسيق روابط التحميل */
+    .download-link-container {
+        background: #1a1a1a;
+        padding: 10px 15px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        max-width: 100%;
+        word-break: break-all;
+    }
+    .download-link {
+        color: #ffffff; 
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .download-link:hover {
+        color: #aaaaaa;
+        text-decoration: underline;
+    }
+
+    /* صورة المستخدم داخل المحادثة - تم تصغيرها */
+    .user .message img {
+        max-width: 150px; 
+        height: auto;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border: 1px solid #333;
+        display: block; 
+        margin-right: auto; 
+        margin-left: 0;
+    }
+    /* صورة البوت (لصنع الصور) */
+    .bot .message img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin-top: 10px;
+        border: 1px solid #333;
+        display: block; 
+    }
+
+    
+    /* 🌟 Input Area Styling 🌟 */
+.input-area {
+    position: sticky;
+    bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%; 
+        display: flex;
+        padding: 1rem 10px; 
+        background: var(--background);
+        border-top: 1px solid #111;
+        gap: 0.5rem;
+        flex-shrink: 0; 
+        align-items: center;
+        z-index: 999; 
+    }
+    
+    /* تعويض المسافة في الـ input-area لتجنب مشكلة شريط التمرير */
+.chat-container {
+    padding-bottom: 0;
+}
+
+
+    .input-wrapper {
+        flex: 1;
+        position: relative; 
+        display: flex;
+        align-items: center;
+        background: #1E1E1E; 
+        border-radius: 25px; 
+        padding: 0 5px;
+    }
+
+    #aiChatInput {
+        flex: 1;
+        min-height: 50px; 
+        padding: 0.75rem 55px 0.75rem 15px;
+        border-radius: 25px;
+        border: none;
+        background: transparent; 
+        color: var(--text-color);
+        font-size: 1em; 
+        transition: box-shadow 0.2s;
+        box-shadow: none !important;
+        resize: none; 
+        overflow-y: hidden;
+        direction: rtl; 
+    }
+    #aiChatInput:focus { box-shadow: none !important; }
+    #aiChatInput::placeholder { color: #AAAAAA; opacity: 1; }
+
+    /* زر الـ + (إضافة / رفع ملفات) */
+    #aiAttachBtn {
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: #F7F7F7;
+        color: #333333;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2em;
+        transition: transform 0.2s;
+        flex-shrink: 0; 
+    }
+    #aiAttachBtn:hover { transform: scale(1.05); }
+
+    /* زر الإرسال والميكروفون في نفس المساحة */
+    .send-mic-container {
+        position: absolute;
+        right: 10px; 
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+    }
+
+    /* *** التعديلات الجديدة لزر الإرسال بناءً على طلبك (لون أبيض وسهم أزرق) *** */
+    #aiChatSendBtn {
+        width: 40px; 
+        height: 40px;
+        min-width: 40px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        /* 1. الخلفية البيضاء للزر */
+        background: #FFFFFF; 
+        color: #333333; 
+        cursor: pointer;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1em;
+        position: relative; 
+        z-index: 2;
+        
+        /* إخفاء الزر افتراضياً عند عدم وجود نص */
+        opacity: 0;
+        transform: scale(0.5);
+        pointer-events: none;
+    }
+    
+    /* 2. الأيقونة الزرقاء داخل الزر */
+    #aiChatSendBtn i {
+        color: var(--blue-color); /* #007bff */
+        transition: color 0.2s;
+    }
+    
+    /* حالة الظهور عند وجود نص */
+    #aiChatInput:not(:placeholder-shown) + .send-mic-container #aiChatSendBtn,
+    #aiChatInput.has-text + .send-mic-container #aiChatSendBtn {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: all;
+    }
+    
+    #aiChatSendBtn:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    }
+    #aiChatSendBtn:disabled {
+        background: #444;
+        color: #aaa;
+        cursor: not-allowed;
+        transform: none;
+        opacity: 0.6;
+    }
+    
+    /* 💥 إخفاء زر الميكروفون القديم/المكرر إذا كان موجوداً */
+    #aiMicBtn {
+        display: none !important;
+    }
+    
+    /* --- رسالة الحالة الجديدة (Loading Indicator) --- */
+    #statusIndicator {
+        position: sticky;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 8px 15px;
+        z-index: 998;
+        display: none; /* إخفاء في البداية */
+    }
+
+    .status-text {
+        color: #ffffff;
+        font-size: 0.9em;
+        padding: 5px 15px;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .shine-effect {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.3); 
+        transform: skewX(-20deg);
+        animation: shine 1.5s infinite linear;
+    }
+
+    @keyframes shine {
+        0% { left: -150%; }
+        50% { left: 150%; }
+        100% { left: -150%; }
+    }
+    
+    /* ⚡ 10. تأثير نبض الطاقة على النقاط */
+    .thinking-dots {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .thinking-dots span {
+      width: 8px;
+      height: 8px;
+      background: var(--blue-color); 
+      border-radius: 50%;
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.7); opacity: 0.4; }
+      50% { transform: scale(1); opacity: 1; }
+    }
+    /* --- نهاية رسالة الحالة الجديدة --- */
+    
+    .loading-indicator { align-self: flex-end; }
+    .loading-indicator .message { 
+        display: flex; 
+        gap: 5px; 
+        align-items: center; 
+        background: rgba(255, 255, 255, 0.1); 
+        padding: 8px 15px;
+        border-radius: 15px;
+    }
+    .loading-indicator .dot { width: 8px; height: 8px; background-color: rgba(255,255,255,0.7); border-radius: 50%; animation: pulse 1.4s infinite ease-in-out both; }
+    .loading-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+
+
+    /* ✨ --- START CHAT HISTORY SIDEBAR --- ✨ */
+    #chatHistoryMenu {
+        position: sticky;
+        bottom: 0;
+        top: 0;
+        right: -300px;
+        width: 300px;
+        height: 100%;
+        background: #0d0d0d;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), -5px 0 15px rgba(0, 0, 0, 0.7);
+        z-index: 10001;
+        display: flex;
+        flex-direction: column;
+        transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border-left: 1px solid #1a1a1a;
+    }
+
+    #chatHistoryMenu.open { right: 0; }
+    .history-header {
+        padding: 15px;
+        border-bottom: 1px solid #1a1a1a;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .history-header h4 { 
+        margin: 0; 
+        font-size: 1.2em; 
+        color: #ffffff; 
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+    }
+
+    #historyList {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 15px;
+        list-style: none;
+        padding-inline-start: 0;
+    }
+    #historyList::-webkit-scrollbar { width: 6px; }
+    #historyList::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+    #historyList::-webkit-scrollbar-track { background: transparent; }
+
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 10px;
+        margin-bottom: 5px;
+        cursor: pointer;
+        color: #aaaaaa;
+        font-size: 0.95em;
+        transition: color 0.2s, background-color 0.2s, border-right 0.3s ease;
+        border-radius: 5px;
+        border-right: 3px solid transparent;
+    }
+    .history-item:hover, .history-item.active {
+        color: #ffffff;
+        background-color: #1a1a1a;
+    }
+    .history-item.active {
+        border-right: 3px solid #ffffff;
+    }
+
+    .history-item-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-right: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .history-item-actions { display: flex; gap: 5px; }
+
+    .history-action-btn {
+        background: transparent;
+        border: none;
+        color: #aaaaaa;
+        font-size: 0.9em;
+        cursor: pointer;
+        padding: 5px;
+        transition: color 0.2s;
+    }
+    .history-action-btn:hover { color: #ff3b3b; }
+    .history-action-btn.edit:hover { color: #FFD84C; }
+    
+    .history-footer {
+        padding: 15px;
+        border-top: 1px solid #1a1a1a;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .new-chat-btn, .delete-all-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .new-chat-btn {
+        background-color: #ffffff; 
+        color: #000000;
+    }
+    .new-chat-btn:hover { background-color: #cccccc; transform: translateY(-1px); }
+
+    .delete-all-btn {
+        background-color: #444;
+        color: #ffffff;
+    }
+    .delete-all-btn:hover { background-color: #ff3b3b; }
+
+    /* --- Menu Overlay for outside click --- */
+    .menu-overlay {
+        position: sticky;
+        bottom: 0;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 10000;
+        display: none;
+        animation: fadeOverlayIn 0.3s;
+    }
+    .menu-overlay.active { display: block; }
+    @keyframes fadeOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* --- Attached File Preview --- */
+    #attachedFilePreview {
+        position: sticky;
+        bottom: 0;
+        bottom: 150px; 
+        left: 0;
+        right: 0;
+        width: 100%;
+        padding: 10px 20px 0; 
+        background: var(--background); 
+        display: none; 
+        align-items: center; 
+        justify-content: space-between; 
+        border-top: 1px solid #111;
+        flex-shrink: 0; 
+        z-index: 999;
+    }
+    #attachedFilePreview #fileNameDisplay {
+        color: #ffffff; 
+        font-size: 0.9em; 
+        display: flex; 
+        align-items: center; 
+        gap: 8px;
+        background-color: #1a1a1a;
+        padding: 5px 10px;
+        border-radius: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 90%;
+        min-height: 25px;
+        background-repeat: no-repeat;
+        background-position: left 10px center;
+        background-size: 30px auto;
+    }
+
+    #attachedFilePreview #removeFileBtn {
+        background: none; 
+        border: none; 
+        color: #ff3b3b; 
+        cursor: pointer; 
+        font-size: 1.2em;
+        transition: transform 0.2s;
+        min-width: 30px;
+        min-height: 30px;
+    }
+    #attachedFilePreview #removeFileBtn:hover { transform: scale(1.1); }
+
+
+    /* ✨ --- END AI CHAT UI OVERHAUL --- ✨ */
+
+    /* CSS for Attach Options Modal (New Addition) */
+    #attachOptionsModal {
+        position: sticky;
+        bottom: 0;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 10002;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #attachOptionsModal .modal-content {
+        background: #1a1a1a;
+        padding: 30px;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 350px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        position: relative;
+        text-align: right;
+        animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    @keyframes scaleIn {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    #attachOptionsModal h3 {
+        color: #ffffff;
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 1.4em;
+    }
+    
+    #attachOptionsModal .close-btn {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.5em;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    #attachOptionsModal .close-btn:hover { color: #ff3b3b; }
+    
+    .attach-options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .attach-option-btn {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #333;
+        border-radius: 10px;
+        background-color: #0d0d0d;
+        color: #ffffff;
+        font-size: 1.1em;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        text-align: right;
+        justify-content: flex-end;
+    }
+
+    .attach-option-btn:hover {
+        background-color: #2a2a2a;
+        border-color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .attach-option-btn i {
+        font-size: 1.4em;
+        color: #ffffff;
+    }
+
+    /* RTL specific adjustments for the new modal buttons */
+    .attach-option-btn {
+        flex-direction: row-reverse;
+    }
+
+  </style>
+</head>
+
+<body class="dark-mode"> 
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-content">
+      <h2 class="sign-title" id="signInBtn"></h2>
+      <h1 class="ani-snow-title">ANI Snow</h1>
+      <h2 class="splash-login-title"><span class="highlight"></span></h2>
+      <div class="login-form">
+        <div class="input-group"> <input type="text" id="splashName" placeholder="الاسم"> </div>
+        <div class="input-group"> <input type="number" id="splashAge" placeholder="العمر"> </div>
+        <div class="input-group"> <input type="text" id="splashReason" placeholder="لماذا دخلت عالم الانمي؟"> </div>
+        <button class="login-button" id="splashLoginBtn">JOIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">    
+    <header>    
+      <a class="logo" href="#" id="logoBtn">
+        <span style="color: #ffffff;">𝓐𝓝𝓘 𝓢𝓝𝓞𝓒</span>
+      </a>
+
+      <div class="header-settings-controls" id="settingsControls">
+          <button class="settings-btn" id="aiBtn" aria-label="ميزات الذكاء الاصطناعي">
+              AI 
+          </button>
+          <button class="settings-btn" id="settingsBtn" aria-label="اللغات">
+              اللغات
+          </button>
+          <div class="settings-menu" id="settingsMenu">
+              <button class="settings-option-btn" onclick="navigateWithAnimation('#/watchlist')">
+                  Watchlist
+              </button>
+          </div>
+      </div>
+      
+      <nav class="nav" aria-label="menu">
+        <div class="auth-controls">
+            <button class="cta" id="loginBtn" onclick="openModal('login')">تسجيل الدخول</button>
+            <button class="cta" id="registerBtn" style="background:linear-gradient(to left, rgba(255,255,255,0.5), rgba(0,0,0,0.5))" onclick="openModal('register')">تسجيل</button>
+        </div>
+      </nav>
+      
+      <div class="search" id="searchBar">
+        <svg width="16" height="16" viewBox="0_0 24 24" style="opacity:.7"><path fill="currentColor" d="M10 4a6 6 6 0 1 0 0 12 6 6 0 0 0 0-12zm9.7 16.3-4.4-4.4"></path></svg>
+        <input id="searchInput" placeholder="search">
+        <div class="suggestions" id="searchSuggestions"></div>
+      </div>
+    </header>
+
+    <main class="container" id="appMain">
+        <div id="watchlistPage" class="section" style="display: none; padding-top: 20px;">
+            <h1 class="page-title">watchlist</h1>
+            <p class="section-description">جميع الأنميات التي أضفتها للمشاهدة لاحقاً.</p>
+            <div class="grid-container" id="watchlistContent"></div>
+            <p id="emptyWatchlistMessage" style="text-align: center; color: var(--muted); padding: 50px; display: none;">
+                قائمة المشاهدة فارغة. ابدأ بإضافة بعض الأنميات!
+            </p>
+        </div>
+        </main>
+    
+    <div id="aiChatPage">
+        <div id="menuOverlay" class="menu-overlay"></div> 
+
+        <div id="chatHistoryMenu">
+            <div class="history-header">
+                <h4>المحادثات السابقة</h4>
+            </div>
+            <ul id="historyList">
+                </ul>
+            <div class="history-footer">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <i class="fas fa-plus-circle"></i> محادثة جديدة
+                </button>
+                <button class="delete-all-btn" id="deleteAllChatsBtn">
+                    <i class="fas fa-trash-alt"></i> حذف جميع المحادثات
+                </button>
+            </div>
+        </div>
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="header-top-row">
+                    <button class="chat-close-btn" id="closeChatBtn" aria-label="العودة للخلف">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                <h3 style="
+  flex-grow: 1;
+  text-align: center;
+  font-weight: bold;
+  font-size: 2em;
+  color: #007bff;
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+">
+  <span class="shine-text">AI</span>
+</h3>
+
+<div id="coreSelectorContainer">
+    <button id="coreSelectorBtn">
+        <span id="currentCoreName">Nexus Core 5</span>
+        <i class="fas fa-chevron-down"></i>
+    </button>
+    <div id="coreDropdown">
+        <div id="core5Option" class="core-option active" data-core="core5">
+            Nexus Core 5
+        </div>
+        <div id="core4Option" class="core-option" data-core="core4">
+            Nexus Core 4
+        </div>
+        <div class="core-description">
+            <p><strong>Nexus Core 5:</strong> متخصص في الردود على أسئلة الأنمي والثقافة اليابانية. (الدقة والتركيز العالي 🎯)</p>
+            <p style="margin-top: 5px;"><strong>Nexus Core 4:</b> متخصص للردود العامة على أي نوع من الأسئلة. (الشمولية والردود المتنوعة 🌐)</p>
+        </div>
+    </div>
+</div>
+<style>
+.shine-text {
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(120deg, #007bff 0%, #00aaff 20%, #ffffff 40%, #007bff 60%, #0066cc 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+</style>    
+                    <button class="chat-menu-btn" id="openChatMenuBtn" aria-label="سجل المحادثات">
+                        <div class="menu-bar full"></div>
+                        <div class="menu-bar half"></div>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="ai-controls" id="aiControls">
+            </div>
+            <div id="chatLog">
+            </div>
+            
+            <div id="statusIndicator">
+                </div>
+
+
+            <div id="attachedFilePreview">
+                <span id="fileNameDisplay"></span>
+                <button id="removeFileBtn" aria-label="إزالة الملف المرفق"><i class="fas fa-times-circle"></i></button>
+            </div>
+
+            <div class="input-area">
+                <input type="file" id="fileInput" accept="image/*, audio/*, text/plain, .html, .css, .js, application/json, .xml, .yaml, application/pdf, application/zip, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display: none;">
+                
+                <button id="aiAttachBtn" aria-label="إضافة ملف"><i class="fas fa-plus"></i></button>
+                
+                
+<div class="input-wrapper">
+                    <textarea id="aiChatInput" placeholder="Ask Nexus" rows="1"></textarea>
+                    
+                    <div class="send-mic-container">
+                        <button id="aiChatSendBtn" aria-label="Send Message" disabled><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            </div>
+    </div>
+
+    <div id="attachOptionsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button id="closeAttachModalBtn" class="close-btn">&times;</button>
+            <h3>ماذا تود أن تُرفق؟</h3>
+            <div class="attach-options-list">
+                <button id="attachPhotosBtn" class="attach-option-btn">
+                    <i class="fas fa-images"></i>
+                    <span>(قيد التطوير)صور</span>
+                </button>
+                <button id="attachFilesBtn" class="attach-option-btn">
+                    <i class="fas fa-folder-open"></i>
+                    <span>ملفات</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <footer>
+      © ANI Snow – جميع الحقوق محفوظة 2025
+    </footer>
+
+    <div class="modal-back" id="modalBack">
+      <div class="modal" id="modalContent"></div>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+  <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+    
+  <script src="animeList.js"></script>
+  <script src="animeList v2.js"></script>
+  <script src="animeListV3.js"></script>
+  <script src="script.js"></script>
+  
+  <script src="AI.js"></script>
+
+<script>
+  const chatPage = document.getElementById('aiChatPage');
+  const input = document.getElementById('aiChatInput');
+  const body = document.body; // جلب وسم body
+
+  // --- دوال التحكم بالذكاء الاصطناعي (لأغراض العرض والتجربة فقط) ---
+  // يجب أن تكون هذه الدوال في AI.js في بيئة العمل الحقيقية
+  
+  const openAIChat = () => {
+    chatPage.style.display = 'flex';
+    body.classList.add('ai-chat-active');
+    fixFullHeight();
+    // 💥 تم حذف focus() لضمان عدم فتح الكيبورد تلقائيًا
+  };
+  
+  const closeAIChat = () => {
+    chatPage.style.display = 'none';
+    body.classList.remove('ai-chat-active');
+    fixFullHeight();
+    // 💥 إزالة الـ focus إذا كان موجودًا
+    input.blur();
+  };
+
+  document.getElementById('aiBtn').addEventListener('click', openAIChat);
+  document.getElementById('closeChatBtn').addEventListener('click', closeAIChat);
+  // --- نهاية دوال التحكم ---
+
+  // تأكد أن الصفحة تملأ الشاشة وقت التحميل
+  const fixFullHeight = () => {
+    const height = window.innerHeight;
+    chatPage.style.height = height + 'px';
+    
+    // 💡 تم تعديل هذا الجزء للسماح بالتمرير في الواجهة الرئيسية
+    if (body.classList.contains('ai-chat-active')) {
+        document.body.style.height = height + 'px';
+        document.body.style.overflow = 'hidden';
+    } else {
+        document.body.style.height = 'auto'; 
+        document.body.style.overflow = 'auto'; // 🏆 السماح بالتمرير في الواجهة الرئيسية
+    }
+  };
+  fixFullHeight();
+  window.addEventListener('resize', fixFullHeight);
+  window.addEventListener('orientationchange', fixFullHeight);
+
+  // 🔹 تعديل ارتفاع الصفحة بسلاسة مع الكيبورد (لا يزال مطلوبًا لتجنب تغطية الـ Input)
+  if (window.visualViewport) {
+    const viewport = window.visualViewport;
+    let lastDiff = 0;
+
+    const adjust = () => {
+      const diff = window.innerHeight - viewport.height;
+
+      // لو الكيبورد مفتوح زود padding-bottom بدلاً من تحريك الصفحة
+      if (diff > 80 && body.classList.contains('ai-chat-active')) {
+        chatPage.style.paddingBottom = diff + 'px';
+      } else {
+        chatPage.style.paddingBottom = '0px';
+      }
+
+      lastDiff = diff;
+    };
+
+    viewport.addEventListener('resize', adjust);
+    viewport.addEventListener('scroll', adjust);
+  }
+
+  // 🔹 حافظ على موضع الإدخال ظاهر
+  // تم تعديل هذه الوظيفة لتعمل فقط عند النقر على الحقل
+  input.addEventListener('focus', () => {
+    setTimeout(() => {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 250);
+  });
+</script>
+</body>
+</html>
